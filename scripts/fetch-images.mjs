@@ -21,14 +21,14 @@ const assets = {
   "oil-spill": { id: 6196280, label: "River surface with oil pollution and debris" },
   "industrial-chemical": { id: 6804263, label: "Workers in protective clothing near industrial smoke" },
   "hazmat-waste": { id: 8722722, label: "Responder handling hazardous waste container" },
-  "soil-remediation": { id: 13350163, label: "Excavator on soil remediation site" },
+  "soil-remediation": { id: 13350163, label: "Exposed soil beside a track" },
   "fuel-spill": { id: 15978384, label: "Fuel storage tanks and refinery pipelines" },
   "industrial-spill": { id: 7564858, label: "Mechanic servicing truck in industrial shop" },
   "chemical-spill": { id: 2280549, label: "Laboratory test tubes with chemical liquids" },
   environmental: { id: 33124151, label: "River cleanup machine on water" },
   "mercury-spill": { id: 7231419, label: "Researcher in PPE with test tubes in laboratory" },
   "hydraulic-oil": { id: 6720537, label: "Mechanic inspecting truck wheel in garage" },
-  "gasoline-spill": { id: 3760263, label: "Close-up of dark petroleum liquid texture" },
+  "gasoline-spill": { id: 3760263, label: "Person at a desk, excluded from service imagery" },
   "diesel-spill": { id: 7019607, label: "Close-up of heavy truck chassis and tires" },
 };
 

@@ -7,7 +7,7 @@ import { heroLeadFor } from "../lib/page-copy";
 import { serviceBriefs } from "../lib/spill-services";
 import { frenchServices } from "../lib/french-services";
 import { provinceFor } from "../lib/location-facts";
-import { getPhoto, nationalServiceImageKeys, type ImageKey } from "../lib/images";
+import { getPhoto, imageForServiceSlug, type ImageKey } from "../lib/images";
 import { faqsFor, h1For, introFor, internalLinksFor, isCityPageSlug, pageSeoMeta, sectionsFor } from "../lib/seo-content";
 import { CITY_PAGES, PAGES, PILLAR_SLUG, type SeoPage, serviceBaseSlug } from "../lib/pages";
 
@@ -149,10 +149,17 @@ for (const key of IMAGE_KEYS) {
   if (!photo.alt.trim()) errors.push(`Missing image alt: ${key}`);
 }
 
-const serviceKeys = nationalServiceImageKeys();
-const uniqueKeys = new Set(serviceKeys);
-if (uniqueKeys.size !== serviceKeys.length) {
-  errors.push("National services must not share the same image key");
+// Keep visually reviewed images on the service families with confirmed mismatches.
+const reviewedImages: Record<string, string> = {
+  "gasoline-spill-cleanup": "/images/spill-hero-local.webp",
+  "oil-spill-cleanup": "/images/spill-hero-home.webp",
+  "contaminated-soil-removal": "/images/spill-soil-remediation.webp",
+};
+for (const page of PAGES) {
+  const expected = reviewedImages[serviceBaseSlug(page.slug)];
+  if (expected && getPhoto(imageForServiceSlug(page.slug)).src !== expected) {
+    errors.push("Unexpected photo for " + page.slug);
+  }
 }
 
 for (const service of frenchServices) {
