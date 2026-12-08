@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl(), lastModified, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("services"), lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: absoluteUrl("locations"), lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: absoluteUrl("fr/nettoyage-deversement-huile"), lastModified, changeFrequency: "weekly", priority: 0.7 },
     ...PAGES.map((page) => ({
       url: absoluteUrl(page.slug),
       lastModified,
