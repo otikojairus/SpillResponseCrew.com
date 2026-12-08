@@ -13,7 +13,7 @@ XLSX = ROOT / "scripts" / "pseo-spill-canada.xlsx"
 OUT = ROOT / "lib" / "pages.ts"
 PILLAR = "environmental-spill-response"
 SITE_NAME = "Canada Spill Cleanup & Remediation"
-SITE_URL = "https://canadaspillcleanup.com"
+SITE_URL = "https://spillresponsecrew.com"
 
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 
@@ -145,8 +145,8 @@ def emit(pages: list[dict]) -> None:
         'export const NATIONAL_PAGES = PAGES.filter((p) => p.kind === "national");',
         'export const CITY_PAGES = PAGES.filter((p) => p.kind === "city");',
         "",
-        'const PHONE_DISPLAY_DEFAULT = "1-888-XXX-XXXX";',
-        'const PHONE_E164_DEFAULT = "+1888XXXXXXX";',
+        'const PHONE_DISPLAY_DEFAULT = "1-888-561-9105";',
+        'const PHONE_E164_DEFAULT = "+18885619105";',
         "",
         "function isPlaceholderPhone(value?: string) {",
         '  return !value || /x{2,}/i.test(value) || value.includes("XXX");',

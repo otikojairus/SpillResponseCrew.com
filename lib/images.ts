@@ -1,4 +1,4 @@
-import { PILLAR_SLUG } from "./pages";
+import { serviceBaseSlug } from "./pages";
 
 export type ImageKey =
   | "hero-home"
@@ -149,24 +149,8 @@ const NATIONAL_SLUG_IMAGE: Record<string, ImageKey> = {
   "mercury-spill-cleanup": "mercury-spill",
 };
 
-const CITY_ROTATION: ImageKey[] = [
-  "soil-remediation",
-  "environmental",
-  "industrial-spill",
-  "gasoline-spill",
-  "emergency-spill",
-];
-
 export function imageForServiceSlug(slug: string): ImageKey {
-  const national = NATIONAL_SLUG_IMAGE[slug];
-  if (national) return national;
-  if (slug.startsWith(`${PILLAR_SLUG}-`)) {
-    let hash = 0;
-    for (let i = 0; i < slug.length; i++) hash = (hash + slug.charCodeAt(i)) % CITY_ROTATION.length;
-    return CITY_ROTATION[hash]!;
-  }
-  if (slug.includes("emergency") || slug.includes("hazmat") || slug.includes("fuel")) return "emergency-spill";
-  return "hero-service";
+  return NATIONAL_SLUG_IMAGE[serviceBaseSlug(slug)] ?? "hero-service";
 }
 
 export function getPhoto(key: ImageKey): Photo {

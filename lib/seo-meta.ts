@@ -1,4 +1,3 @@
-import { pick, wordCount } from "./content-utils";
 import type { SeoPage } from "./pages";
 import { SITE_NAME, locationName } from "./pages";
 
@@ -45,22 +44,8 @@ export function metaTitleFor(page: SeoPage) {
   return trimTitle(title);
 }
 
-export function metaDescriptionFor(page: SeoPage, introLead: string, phone: string) {
-  const kw = page.keyword.trim();
-  const place = locationName(page);
-  const cta = `Call ${phone} now.`;
-
-  const variants = [
-    `${kw} in ${place || "Canada"}—containment, recovery, and disposal support. ${cta}`,
-    `Need ${kw}${place ? ` in ${place}` : " across Canada"}? Share location, product, volume, and photos to dispatch. ${cta}`,
-    `${titleCaseKeyword(kw)}${place ? ` near ${place}` : ""}. Industrial and fuel releases need fast berming—call early. ${cta}`,
-    `Trusted ${kw} help${place ? ` for ${place}` : ""}. We secure drains and document waste before cleanup finishes. ${cta}`,
-  ];
-
-  const chosen = pick(page.slug, "meta", variants);
-  const introSnippet = introLead.split(/\s+/).slice(0, 22).join(" ");
-  const blended = wordCount(chosen) < 18 ? `${introSnippet}. ${cta}` : chosen;
-  return trimDescription(blended);
+export function metaDescriptionFor(page: SeoPage, phone: string) {
+  return `Request ${page.keyword.trim()} in ${locationName(page)}. Call ${phone} with the site address and known incident details to confirm availability and the next steps.`;
 }
 
 export { SITE_NAME as BRAND };

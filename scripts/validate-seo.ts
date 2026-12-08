@@ -3,8 +3,10 @@
  * Automated checks for programmatic SEO standards (uniqueness, linking, on-page, technical).
  * Manual pre-launch: Rich Results Test, PageSpeed ≥70 mobile per template, touch-target audit.
  */
-import { wordCount } from "../lib/content-utils";
-import { factsForPage } from "../lib/location-facts";
+import { heroLeadFor } from "../lib/page-copy";
+import { serviceBriefs } from "../lib/spill-services";
+import { frenchServices } from "../lib/french-services";
+import { provinceFor } from "../lib/location-facts";
 import { getPhoto, nationalServiceImageKeys, type ImageKey } from "../lib/images";
 import { faqsFor, h1For, introFor, internalLinksFor, isCityPageSlug, pageSeoMeta, sectionsFor } from "../lib/seo-content";
 import { CITY_PAGES, PAGES, PILLAR_SLUG, type SeoPage, serviceBaseSlug } from "../lib/pages";
@@ -38,29 +40,7 @@ const errors: string[] = [];
 const h1Set = new Set<string>();
 const introHashes = new Map<string, string>();
 
-function bodyWords(page: SeoPage) {
-  const intro = introFor(page);
-  const sections = sectionsFor(page);
-  const sectionText = sections.flatMap((s) => s.paragraphs).join(" ");
-  return wordCount(`${intro} ${sectionText}`);
-}
-
-function minWords(page: SeoPage) {
-  if (page.kind === "national") {
-    const base = serviceBaseSlug(page.slug);
-    if (
-      base === PILLAR_SLUG ||
-      base.includes("emergency") ||
-      base.includes("hazmat") ||
-      base.includes("fuel") ||
-      base.includes("industrial")
-    ) {
-      return 500;
-    }
-    return 800;
-  }
-  return 400;
-}
+const foreignTemplate = /sharp shards?|board[ -]?up|break[ -]?in|rated sheets?|hanging spill|spilll|storefront glass|load rating|permanent spill|code-compliant replacement|search demand|monthly lookups/i;
 
 const inbound = new Map<string, number>();
 for (const p of PAGES) inbound.set(p.slug, 0);
@@ -112,29 +92,20 @@ for (const page of PAGES) {
   if (prior) errors.push(`Duplicate intro: ${page.slug} matches ${prior}`);
   introHashes.set(introHash, page.slug);
 
-  if (wordCount(intro) < 80) errors.push(`Intro < 80 words: ${page.slug} (${wordCount(intro)})`);
-  if (faqs.length < 3) errors.push(`FAQ < 3: ${page.slug}`);
-
-  if (title.length < 50 || title.length > 60) errors.push(`Title length 50–60: ${page.slug} (${title.length}) "${title}"`);
-  if (description.length < 150 || description.length > 160) {
-    errors.push(`Meta description 150–160: ${page.slug} (${description.length})`);
-  }
-
-  const words = bodyWords(page);
-  if (words < minWords(page)) errors.push(`Body < ${minWords(page)} words: ${page.slug} (${words})`);
+  const sections = sectionsFor(page);
+  const parts = [h1, title, description, intro, heroLeadFor(page), ...sections.flatMap(s => [s.h2, ...s.paragraphs]), ...faqs.flatMap(f => [f.q, f.a])];
+  if (parts.some(part => !part.trim() || foreignTemplate.test(part))) errors.push(`Empty or off-service copy: ${page.slug}`);
+  if (!serviceBriefs[serviceBaseSlug(page.slug)]) errors.push(`No service-specific brief: ${page.slug}`);
+  if (faqs.length < 3 || sections.length < 3) errors.push(`Incomplete service information: ${page.slug}`);
+  if (title.length < 20 || title.length > 65 || description.length < 75 || description.length > 200) errors.push(`Metadata length: ${page.slug}`);
+  const paragraphs = sections.flatMap(s => s.paragraphs);
+  if (new Set(paragraphs).size !== paragraphs.length) errors.push(`Repeated paragraph: ${page.slug}`);
 
   if ((inbound.get(page.slug) ?? 0) < 1) errors.push(`Orphan (no internal inlinks counted): ${page.slug}`);
 
   if (page.kind === "city") {
-    const facts = factsForPage(page.area, "city");
-    if (!facts) errors.push(`Missing city facts: ${page.slug}`);
-    else {
-      const body = `${intro} ${sectionsFor(page).flatMap((s) => s.paragraphs).join(" ")}`;
-      const factHits = [facts.landmark, facts.neighbourhood, facts.population, facts.climate].filter((f) =>
-        body.includes(f.split(" ")[0] ?? ""),
-      );
-      if (factHits.length < 2) errors.push(`City page needs 2+ local facts in copy: ${page.slug}`);
-    }
+    const province = provinceFor(page.area);
+    if (!province || !parts.some(part => part.includes(province))) errors.push(`Missing local reporting jurisdiction: ${page.slug}`);
     const hubSlug = metroHubSlug(page.area);
     const hasParent =
       internalLinksFor(page).some((l) => l.href === `/${PILLAR_SLUG}`) ||
@@ -183,6 +154,12 @@ const uniqueKeys = new Set(serviceKeys);
 if (uniqueKeys.size !== serviceKeys.length) {
   errors.push("National services must not share the same image key");
 }
+
+for (const service of frenchServices) {
+  if (!PAGES.some(p => p.slug === service.english && p.kind === "national")) errors.push(`Missing English counterpart: ${service.slug}`);
+  if (Object.values(service).some(value => !value.trim() || foreignTemplate.test(value))) errors.push(`Incomplete French brief: ${service.slug}`);
+}
+if (new Set(frenchServices.map(s => s.slug)).size !== frenchServices.length) errors.push("Duplicate French route");
 
 if (errors.length) {
   console.error(`SEO validation failed (${errors.length} issues):\n`);

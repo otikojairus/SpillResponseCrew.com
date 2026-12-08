@@ -172,10 +172,9 @@ export function internalLinkGroupsFor(page: SeoPage): { locations: InternalLink[
 }
 
 export function pageSeoMeta(page: SeoPage) {
-  const intro = introFor(page);
   return {
     title: metaTitleFor(page),
-    description: metaDescriptionFor(page, intro, PHONE_DISPLAY),
+    description: metaDescriptionFor(page, PHONE_DISPLAY),
   };
 }
 

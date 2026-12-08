@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Manrope, Unbounded } from "next/font/google";
 import { SiteFooter, SiteHeader, StickyMobileCta } from "@/components/site-chrome";
 import { absoluteUrl, SITE_NAME } from "@/lib/pages";
-import "./globals.css";
+import { frenchServices } from "@/lib/french-services";
+import { PHONE_DISPLAY, PHONE_E164 } from "@/lib/pages";
+import "@/app/globals.css";
 
 const body = Manrope({
   subsets: ["latin"],
@@ -18,7 +20,7 @@ const display = Unbounded({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export const englishMetadata: Metadata = {
   metadataBase: new URL(absoluteUrl()),
   title: { default: "Canada Spill Cleanup | 24/7 Response", template: "%s" },
   description: "24/7 spill cleanup, hazmat response, and soil remediation across Canada. Call for emergency dispatch.",
@@ -31,9 +33,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export function SiteDocument({ children, locale }: Readonly<{ children: React.ReactNode; locale: "en-CA" | "fr-CA" }>) {
   return (
-    <html lang="en-CA" className={`${body.variable} ${display.variable}`}>
+    <html lang={locale} className={`${body.variable} ${display.variable}`}>
       <head>
         <script
           type="text/javascript"
@@ -50,11 +52,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <div className="site-shell">
-          <SiteHeader />
+          {locale === "en-CA" ? <SiteHeader /> : <header className="site-header"><div className="wrap"><p>{SITE_NAME}</p><nav aria-label="Services en français">{frenchServices.map(s => <p key={s.slug}><a href={`/fr/${s.slug}`}>{s.name}</a></p>)}</nav></div></header>}
           {children}
-          <SiteFooter />
+          {locale === "en-CA" ? <SiteFooter /> : <footer className="site-footer"><div className="wrap"><a href={`tel:${PHONE_E164}`}>Coordination des services · {PHONE_DISPLAY}</a></div></footer>}
         </div>
-        <StickyMobileCta />
+        {locale === "en-CA" ? <StickyMobileCta /> : <div className="mobile-dial"><a href={`tel:${PHONE_E164}`}>Appeler au {PHONE_DISPLAY}</a></div>}
       </body>
     </html>
   );

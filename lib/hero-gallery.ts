@@ -84,6 +84,5 @@ export function heroTilesFor(slug: string | undefined, variant: "home" | "page")
 export function heroMainImageKey(slug: string | undefined, variant: "home" | "page", fallback: ImageKey): ImageKey {
   if (variant === "home") return "hero-home";
   if (!slug) return fallback;
-  if (slug.startsWith(`${PILLAR_SLUG}-`)) return "hero-local";
   return imageForServiceSlug(slug);
 }

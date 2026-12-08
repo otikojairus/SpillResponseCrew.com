@@ -15,6 +15,7 @@ import {
   pageSeoMeta,
   sectionsFor,
 } from "@/lib/seo-content";
+import { frenchServices, languageAlternates } from "@/lib/french-services";
 import { getPhoto, imageForServiceSlug } from "@/lib/images";
 import {
   PAGES,
@@ -37,10 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getPage((await params).slug);
   if (!page) return {};
   const { title, description } = pageSeoMeta(page);
+  const french = frenchServices.find(s => s.english === page.slug);
   return {
     title,
     description,
-    alternates: { canonical: `/${page.slug}` },
+    alternates: { canonical: `/${page.slug}`, languages: french ? languageAlternates(page.slug, french.slug) : undefined },
     openGraph: { title, description, url: absoluteUrl(page.slug), type: "website" },
   };
 }
@@ -52,6 +54,7 @@ export default async function SeoPage({ params }: Props) {
   const faqs = faqsFor(page);
   const sections = sectionsFor(page);
   const { locations: locationLinks, services: serviceLinks } = internalLinkGroupsFor(page);
+  const french = frenchServices.find(s => s.english === page.slug);
   const isPillar = page.slug === PILLAR_SLUG;
   const isLocal = page.kind === "city";
   const isNational = page.kind === "national";
@@ -132,6 +135,7 @@ export default async function SeoPage({ params }: Props) {
         <span aria-current="page">{crumbs.current}</span>
       </nav>
 
+      {french && <p className="wrap"><a lang="fr-CA" hrefLang="fr-CA" href={`/fr/${french.slug}`}>Français</a></p>}
       <PageHero
         slug={page.slug}
         kicker={kicker}
@@ -172,6 +176,7 @@ export default async function SeoPage({ params }: Props) {
             </section>
           ))}
 
+          <p><a href="https://www.canada.ca/en/environment-climate-change/services/environmental-emergencies-program/report-emergency.html">Find the environmental emergency reporting contact for your province or territory</a></p>
           {locationLinks.length > 0 && (
             <section className="content-section">
               <h2 className="section-title">
@@ -226,7 +231,7 @@ export default async function SeoPage({ params }: Props) {
         <aside className="side-panel">
           <h2>Call dispatch</h2>
           <p>
-            Share your site address, product type, estimated volume, photos, SDS if you have it, and the nearest storm drain or waterway.
+            Call from a safe location with the site address, a callback number and any incident details already available.
           </p>
           <a className="btn btn-beacon btn-block" href={`tel:${PHONE_E164}`}>
             <span className="btn-label">Call</span>
