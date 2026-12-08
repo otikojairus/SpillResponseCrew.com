@@ -7,7 +7,7 @@
     "build": "npm run validate:seo && next build",
     "start": "next start",
     "lint": "eslint",
-    "validate:seo": "tsx scripts/validate-seo.ts",
+    "validate:seo": "node --import tsx scripts/validate-seo.ts",
     "fetch:images": "node scripts/fetch-images.mjs",
     "generate:images": "node scripts/generate-service-images.mjs",
     "generate:pages": "python3 scripts/generate-pages.py"
